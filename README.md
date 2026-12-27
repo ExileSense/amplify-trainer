@@ -10,6 +10,18 @@ select and it's there.
 
 ![spacing](https://img.shields.io/badge/osu!-standard%20only-ff66aa) ![licence](https://img.shields.io/badge/licence-MIT-blue)
 
+| Original | Amplify 1.5x (default) |
+| :---: | :---: |
+| <img src="docs/original.jpg" alt="The original difficulty in the osu! editor" width="470"> | <img src="docs/amplified.png" alt="The same section after amplifying at 1.5x" width="470"> |
+
+The same section at the same editor zoom — objects 8 through 12 are the reference points.
+
+A single jump, same setting:
+
+| Original | Amplify 1.5x |
+| :---: | :---: |
+| <img src="docs/jump_original.jpg" alt="A jump in the original difficulty" width="250"> | <img src="docs/jump_amplified.png" alt="The same jump after amplifying at 1.5x" width="250"> |
+
 ## What to expect
 
 - **Scores don't submit.** A modified `.osu` has a different hash, so stable treats generated maps
