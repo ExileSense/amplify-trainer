@@ -249,6 +249,65 @@ Check("non-standard modes are refused with a clear message", () =>
     catch (Exception e) { Console.WriteLine($"      threw {e.GetType().Name}: {e.Message}"); return false; }
 });
 
+// ---------------------------------------------------------------- path length
+
+Console.WriteLine("\n--- Windows path limit ---");
+
+// osu!stable is .NET Framework: a path of 260+ characters throws PathTooLongException inside its
+// Songs folder watcher and crashes the game, so the generated name has to fit.
+{
+    var meta = new osu.Game.Beatmaps.BeatmapMetadata
+    {
+        Artist = "Various Artists",
+        Title = "Jump & Stream Practice",
+        Author = new osu.Game.Models.RealmUser { Username = "Kailler" },
+    };
+
+    string longDiff = "mithew's Painters of the Tempest (Part II): Triptych Lux [Reveries from the Stained Glass Womb] (Amplify 1.5x)";
+    string deepFolder = @"C:\Users\SpongeeeEU\AppData\Local\osu!\Songs\1234567 Various Artists - Jump & Stream Practice";
+
+    string fitted = AmplifyConverter.FileNameFor(meta, longDiff, deepFolder);
+    int total = deepFolder.Length + 1 + fitted.Length;
+    Console.WriteLine($"      {total} chars total, name {fitted.Length}");
+    Console.WriteLine($"      {fitted}");
+
+    Check("a name that would overflow is shortened to fit", () => total <= AmplifyConverter.MAX_PATH_LENGTH);
+    Check("the Amplify marker survives shortening", () => fitted.Contains("(Amplify 1.5x)"));
+    Check("it is still a .osu file", () => fitted.EndsWith(".osu", StringComparison.Ordinal));
+    Check("no invalid characters survive", () => fitted.IndexOfAny(Path.GetInvalidFileNameChars()) < 0);
+
+    Check("two different long names do not collide", () =>
+    {
+        string other = AmplifyConverter.FileNameFor(meta, longDiff.Replace("Triptych", "Quadtych"), deepFolder);
+        return other != fitted && deepFolder.Length + 1 + other.Length <= AmplifyConverter.MAX_PATH_LENGTH;
+    });
+
+    Check("a short name is left exactly as it was", () =>
+    {
+        string shortName = AmplifyConverter.FileNameFor(meta, "Insane (Amplify 1.5x)", @"C:\osu\Songs\1 x");
+        return shortName == "Various Artists - Jump & Stream Practice (Kailler) [Insane (Amplify 1.5x)].osu";
+    });
+
+    Check("an impossibly deep folder is refused with a clear message", () =>
+    {
+        string absurd = @"C:\" + new string('x', 250);
+
+        try { AmplifyConverter.FileNameFor(meta, longDiff, absurd); return false; }
+        catch (PathTooLongException e) { return e.Message.Contains("Songs folder"); }
+    });
+
+    Check("the written file really fits, end to end", () =>
+    {
+        // a real generate into a folder deep enough to force shortening
+        string deep = Path.Combine(work, new string('d', 60), new string('e', 60));
+        string src2 = WriteMap(deep, "m.osu", "Various Artists", "Jump & Stream Practice", "Kailler",
+                               "mithew's Painters of the Tempest (Part II) Triptych Lux Reveries", "0", true);
+        string written = AmplifyConverter.Generate(src2, new AmplifyOptions { SpacingMultiplier = 1.5 });
+        Console.WriteLine($"      end-to-end path is {written.Length} chars");
+        return File.Exists(written) && written.Length <= AmplifyConverter.MAX_PATH_LENGTH;
+    });
+}
+
 // ---------------------------------------------------------------- library
 
 Console.WriteLine("\n--- library scan ---");

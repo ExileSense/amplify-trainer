@@ -75,6 +75,7 @@ public class MainForm : Form
         resultCount.SetBounds(12, y, 492, 16);
         resultCount.Anchor = AnchorStyles.Left | AnchorStyles.Right | AnchorStyles.Bottom;
         resultCount.ForeColor = SystemColors.GrayText;
+        resultCount.UseMnemonic = false;
         Controls.Add(resultCount);
         y += 22;
 
@@ -113,6 +114,8 @@ public class MainForm : Form
         status.SetBounds(160, y + 7, 344, 18);
         status.Anchor = AnchorStyles.Left | AnchorStyles.Right | AnchorStyles.Bottom;
         status.ForeColor = SystemColors.GrayText;
+        // Without this an "&" in a map's title is eaten as a mnemonic accelerator.
+        status.UseMnemonic = false;
         Controls.Add(status);
 
         AcceptButton = generate;

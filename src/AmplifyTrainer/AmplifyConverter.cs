@@ -24,6 +24,15 @@ public static class AmplifyConverter
     public const string TAG = "amplifytrainer";
 
     /// <summary>
+    /// osu!stable runs on .NET Framework, where a path of 260 characters or more throws
+    /// PathTooLongException. Its Songs folder watcher calls Path.GetDirectoryName on every new
+    /// file, so writing a longer path does not merely fail to load: it crashes the game. .NET 10
+    /// here has no such limit and will happily write one, so the cap has to be enforced by us.
+    /// 255 leaves a little room below stable's 259.
+    /// </summary>
+    public const int MAX_PATH_LENGTH = 255;
+
+    /// <summary>
     /// Reads a stable .osu, applies the Amplify mod exactly as the lazer ruleset does, and writes the
     /// result back into the same folder as a new difficulty. The audio is untouched, so nothing is copied.
     /// </summary>
@@ -94,7 +103,7 @@ public static class AmplifyConverter
         if (!metadata.Tags.Contains(TAG, StringComparison.OrdinalIgnoreCase))
             metadata.Tags = string.IsNullOrWhiteSpace(metadata.Tags) ? TAG : $"{metadata.Tags} {TAG}";
 
-        string destination = Path.Combine(folder, FileNameFor(metadata, difficultyName));
+        string destination = Path.Combine(folder, FileNameFor(metadata, difficultyName, folder));
 
         if (!overwrite && File.Exists(destination))
             throw new IOException($"{Path.GetFileName(destination)} already exists.");
@@ -154,14 +163,51 @@ public static class AmplifyConverter
         return $"{original} ({suffix})";
     }
 
-    /// <summary>Matches stable's naming so the file sits alongside the originals.</summary>
-    private static string FileNameFor(IBeatmapMetadataInfo metadata, string difficultyName)
+    /// <summary>
+    /// Matches stable's naming so the file sits alongside the originals, shortened if the full
+    /// path would reach <see cref="MAX_PATH_LENGTH"/>. The Amplify marker and the .osu extension
+    /// always survive; a short hash keeps two shortened names from colliding.
+    /// </summary>
+    public static string FileNameFor(IBeatmapMetadataInfo metadata, string difficultyName, string folder)
     {
-        string name = $"{metadata.Artist} - {metadata.Title} ({metadata.Author.Username}) [{difficultyName}].osu";
+        static string clean(string s)
+        {
+            foreach (char c in Path.GetInvalidFileNameChars())
+                s = s.Replace(c, '_');
 
-        foreach (char c in Path.GetInvalidFileNameChars())
-            name = name.Replace(c, '_');
+            return s;
+        }
 
-        return name;
+        // Split the marker off so it can be preserved while the rest is trimmed.
+        int markerAt = difficultyName.LastIndexOf(" (Amplify", StringComparison.Ordinal);
+        string baseDifficulty = clean(markerAt > 0 ? difficultyName[..markerAt] : difficultyName);
+        string marker = clean(markerAt > 0 ? difficultyName[markerAt..] : string.Empty);
+
+        string stem = clean($"{metadata.Artist} - {metadata.Title} ({metadata.Author.Username}) [{baseDifficulty}");
+        string tail = $"{marker}].osu";
+
+        int budget = MAX_PATH_LENGTH - folder.Length - 1;
+
+        if (budget >= stem.Length + tail.Length)
+            return stem + tail;
+
+        string suffix = "~" + shortHash(stem + tail);
+        int allowed = budget - tail.Length - suffix.Length;
+
+        if (allowed < 10)
+        {
+            throw new PathTooLongException(
+                $"This song's folder path is {folder.Length} characters, which leaves no room for a " +
+                $"generated difficulty inside Windows' {MAX_PATH_LENGTH + 5}-character limit. "
+                + "Moving your Songs folder somewhere shorter would fix it.");
+        }
+
+        return stem[..allowed].TrimEnd() + suffix + tail;
+    }
+
+    private static string shortHash(string value)
+    {
+        byte[] bytes = System.Security.Cryptography.MD5.HashData(System.Text.Encoding.UTF8.GetBytes(value));
+        return Convert.ToHexString(bytes)[..6].ToLowerInvariant();
     }
 }
