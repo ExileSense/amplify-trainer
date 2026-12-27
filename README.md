@@ -14,7 +14,7 @@ select and it's there.
 | :---: | :---: |
 | <img src="docs/original.jpg" alt="The original difficulty in the osu! editor" width="470"> | <img src="docs/amplified.png" alt="The same section after amplifying at 1.5x" width="470"> |
 
-The same section at the same editor zoom — objects 8 through 12 are the reference points.
+The same section at the same editor zoom
 
 A single jump, same setting:
 
