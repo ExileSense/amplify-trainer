@@ -1,0 +1,51 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>AmplifyTrainer</AssemblyName>
+    <RootNamespace>AmplifyTrainer</RootNamespace>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="ppy.osu.Game" Version="2026.1204.0" />
+    <PackageReference Include="ppy.osu.Game.Rulesets.Osu" Version="2026.1204.0" />
+  </ItemGroup>
+
+  <!--
+    osu.Game brings its whole asset and media payload. This tool only parses and writes .osu
+    text: no game window, no textures, fonts, audio or video. Each exclusion below was verified
+    by publishing the test project, deleting the files and re-running the full check suite.
+    osu.Game.Resources alone is 129 MB of the 197 MB default publish.
+  -->
+  <Target Name="DropUnusedPayload" AfterTargets="ComputeResolvedFilesToPublishList">
+    <ItemGroup>
+      <ResolvedFileToPublish
+        Remove="@(ResolvedFileToPublish)"
+        Condition="
+          '%(Filename)%(Extension)' == 'osu.Game.Resources.dll'
+          or '%(Extension)' == '.pdb'
+          or '%(Extension)' == '.xml'
+          or $([System.String]::Copy('%(Filename)').StartsWith('avcodec'))
+          or $([System.String]::Copy('%(Filename)').StartsWith('avformat'))
+          or $([System.String]::Copy('%(Filename)').StartsWith('avutil'))
+          or $([System.String]::Copy('%(Filename)').StartsWith('avfilter'))
+          or $([System.String]::Copy('%(Filename)').StartsWith('avdevice'))
+          or $([System.String]::Copy('%(Filename)').StartsWith('swscale'))
+          or $([System.String]::Copy('%(Filename)').StartsWith('swresample'))
+          or $([System.String]::Copy('%(Filename)').StartsWith('SDL'))
+          or $([System.String]::Copy('%(Filename)').StartsWith('libveldrid'))
+          or $([System.String]::Copy('%(Filename)').StartsWith('stbi'))
+          or $([System.String]::Copy('%(Filename)').StartsWith('libstbi'))" />
+    </ItemGroup>
+  </Target>
+
+</Project>

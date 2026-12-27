@@ -1,0 +1,28 @@
+Amplify Trainer — third-party code and attribution
+==================================================
+
+src/AmplifyTrainer/Amplify/OsuSpacingAmplifier.cs
+src/AmplifyTrainer/Amplify/OsuModAmplify.cs
+
+    The "Amplify" spacing mod and its solver originate in the Torii project
+    (https://github.com/ShikkesoraSIM/torii), an MIT-licensed fork of ppy/osu,
+    and carry ppy Pty Ltd's copyright header. Only the namespace has been
+    changed, plus the small adjustments listed at the top of OsuModAmplify.cs.
+
+src/AmplifyTrainer/StableCompat.cs
+
+    Mirrors LegacyBeatmapExporter.MutateBeatmap from ppy/osu
+    (https://github.com/ppy/osu), MIT licensed. It is reproduced rather than
+    called because the original is protected on a class whose constructor
+    creates directories as a side effect.
+
+osu.Game, osu.Game.Rulesets.Osu, osu.Framework
+
+    Copyright (c) ppy Pty Ltd, MIT licensed. Consumed as NuGet packages.
+
+Not included
+------------
+
+    The Aller typeface (Dalton Maag) is not distributed with this project.
+    Its free licence is limited to a Licensed Unit of 25 users and so does not
+    permit redistribution here. This tool does not use it.

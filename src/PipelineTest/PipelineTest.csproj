@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>AmplifyTrainer</RootNamespace>
+  </PropertyGroup>
+
+  <!-- The app targets net10.0-windows for WinForms; these files are platform-neutral, so the
+       tests link them directly and run anywhere. -->
+  <ItemGroup>
+    <Compile Include="../AmplifyTrainer/AmplifyConverter.cs" />
+    <Compile Include="../AmplifyTrainer/StableCompat.cs" />
+    <Compile Include="../AmplifyTrainer/BeatmapLibrary.cs" />
+    <Compile Include="../AmplifyTrainer/Config.cs" />
+    <Compile Include="../AmplifyTrainer/Amplify/*.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="ppy.osu.Game" Version="2026.1204.0" />
+    <PackageReference Include="ppy.osu.Game.Rulesets.Osu" Version="2026.1204.0" />
+  </ItemGroup>
+
+</Project>
